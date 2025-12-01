@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>红色科技图片展示系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #0a0000 0%, #1a0000 50%, #0a0000 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 0, 0, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 0, 0, 0.08) 0%, transparent 40%),
+                repeating-linear-gradient(45deg, rgba(255, 0, 0, 0.03) 0px, rgba(255, 0, 0, 0.03) 1px, transparent 1px, transparent 11px),
+                repeating-linear-gradient(-45deg, rgba(255, 0, 0, 0.03) 0px, rgba(255, 0, 0, 0.03) 1px, transparent 1px, transparent 11px);
+            z-index: -1;
+            animation: techMove 20s linear infinite;
+        }
+
+        @keyframes techMove {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(-5px, -5px); }
+            50% { transform: translate(0, -10px); }
+            75% { transform: translate(5px, -5px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        .header {
+            background: linear-gradient(90deg, #8a0000 0%, #dc143c 50%, #8a0000 100%);
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(220, 20, 60, 0.5);
+            position: relative;
+            overflow: hidden;
+            border-bottom: 2px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.8), 2px 2px 4px rgba(0, 0, 0, 0.5);
+            letter-spacing: 3px;
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(45deg, #ff0000, #ff6b6b, #ff0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes textGlow {
+            from { filter: drop-shadow(0 0 5px rgba(255, 0, 0, 0.8)); }
+            to { filter: drop-shadow(0 0 15px rgba(255, 0, 0, 1)); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .login-section, .upload-section, .gallery-section {
+            background: rgba(20, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(255, 0, 0, 0.2), inset 0 0 20px rgba(255, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-section::before, .upload-section::before, .gallery-section::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff0000, #8b0000, #ff0000);
+            border-radius: 15px;
+            opacity: 0.3;
+            z-index: -1;
+            animation: borderGlow 3s linear infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        .login-section:hover, .upload-section:hover, .gallery-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 0, 0, 0.3), inset 0 0 30px rgba(255, 0, 0, 0.2);
+        }
+
+        .form-group {
+            margin: 20px 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #ff6b6b;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
+            font-size: 1.1em;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid rgba(255, 0, 0, 0.5);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 0 10px rgba(255, 0, 0, 0.1);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff0000;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5), inset 0 0 15px rgba(255, 0, 0, 0.2);
+            transform: scale(1.02);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #dc143c, #8b0000, #dc143c);
+            color: #fff;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 5px 15px rgba(220, 20, 60, 0.4), inset 0 0 10px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(220, 20, 60, 0.6), inset 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .image-item {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(255, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .image-item:hover {
+            transform: scale(1.05) rotateY(5deg);
+            box-shadow: 0 15px 40px rgba(255, 0, 0, 0.5);
+            border-color: rgba(255, 0, 0, 0.5);
+        }
+
+        .image-item img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .image-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .image-item .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(45deg, #dc143c, #8b0000);
+            color: #fff;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 10;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .image-item:hover .delete-btn {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .delete-btn:hover {
+            background: linear-gradient(45deg, #ff0000, #dc143c);
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.5);
+            transform: scale(1.1);
+        }
+
+        .qr-section {
+            text-align: center;
+            margin: 30px 0;
+            padding: 30px;
+            background: rgba(20, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            box-shadow: 0 10px 30px rgba(255, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .qr-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(255, 0, 0, 0.05), transparent);
+            animation: qrGlow 4s linear infinite;
+        }
+
+        @keyframes qrGlow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        #qrcode {
+            display: inline-block;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+            border: 2px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .tech-decoration {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            top: 0;
+            left: 0;
+        }
+
+        .tech-line {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 0, 0.3), transparent);
+            animation: techFlow 8s linear infinite;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.2);
+        }
+
+        .tech-line:nth-child(1) {
+            width: 2px;
+            height: 100%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .tech-line:nth-child(2) {
+            width: 1px;
+            height: 100%;
+            left: 30%;
+            animation-delay: 2s;
+        }
+
+        .tech-line:nth-child(3) {
+            width: 3px;
+            height: 100%;
+            left: 50%;
+            animation-delay: 4s;
+        }
+
+        .tech-line:nth-child(4) {
+            width: 2px;
+            height: 100%;
+            left: 70%;
+            animation-delay: 6s;
+        }
+
+        .tech-line:nth-child(5) {
+            width: 1px;
+            height: 100%;
+            left: 90%;
+            animation-delay: 1s;
+        }
+
+        @keyframes techFlow {
+            0% { transform: translateY(-100%); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+
+        .warning-text {
+            color: #ff6b6b;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 18px;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+            animation: warningPulse 2s ease-in-out infinite;
+            font-weight: bold;
+        }
+
+        @keyframes warningPulse {
+            0%, 100% { opacity: 1; text-shadow: 0 0 10px rgba(255, 0, 0, 0.5); }
+            50% { opacity: 0.7; text-shadow: 0 0 20px rgba(255, 0, 0, 0.8); }
+        }
+
+        .section-title {
+            color: #ff0000;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 0 0 15px rgba(255, 0, 0, 0.7);
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ff0000, transparent);
+            border-radius: 3px;
+            animation: titleGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { box-shadow: 0 0 5px rgba(255, 0, 0, 0.5); }
+            50% { box-shadow: 0 0 15px rgba(255, 0, 0, 1); }
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            cursor: pointer;
+            border-radius: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .file-input-wrapper:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(45deg, #dc143c, #8b0000, #dc143c);
+            color: #fff;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+            box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        .file-input-label:hover {
+            background: linear-gradient(45deg, #ff0000, #dc143c, #ff0000);
+            box-shadow: 0 8px 25px rgba(220, 20, 60, 0.6), inset 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .preview-image {
+            max-width: 200px;
+            max-height: 200px;
+            margin: 10px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .preview-image:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 0, 0, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .image-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 15px;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .login-section, .upload-section, .gallery-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="tech-decoration">
+        <div class="tech-line"></div>
+        <div class="tech-line"></div>
+        <div class="tech-line"></div>
+        <div class="tech-line"></div>
+        <div class="tech-line"></div>
+    </div>
+
+    <header class="header">
+        <h1>🔴 红色科技图片管理系统 🔴</h1>
+    </header>
+
+    <div class="container">
+        <!-- 登录部分 -->
+        <div id="loginSection" class="login-section">
+            <h2 class="section-title">管理员登录</h2>
+            <div class="form-group">
+                <label for="username">用户名：</label>
+                <input type="text" id="username" placeholder="请输入管理员用户名">
+            </div>
+            <div class="form-group">
+                <label for="password">密码：</label>
+                <input type="password" id="password" placeholder="请输入管理员密码">
+            </div>
+            <button class="btn" onclick="login()">登录</button>
+            <p class="warning-text">⚠️ 仅限管理员访问 ⚠️</p>
+        </div>
+
+        <!-- 上传部分 -->
+        <div id="uploadSection" class="upload-section hidden">
+            <h2 class="section-title">上传图片</h2>
+            <div class="form-group">
+                <div class="file-input-wrapper">
+                    <input type="file" id="imageInput" accept="image/*" multiple onchange="previewImages(event)">
+                    <label for="imageInput" class="file-input-label">选择图片</label>
+                </div>
+            </div>
+            <div id="previewContainer" style="margin-top: 20px;"></div>
+            <button class="btn" onclick="uploadImages()" style="margin-top: 20px;">上传图片</button>
+            <button class="btn" onclick="logout()" style="background: linear-gradient(45deg, #666, #333); margin-left: 20px;">退出登录</button>
+        </div>
+
+        <!-- 二维码部分 -->
+        <div id="qrSection" class="qr-section">
+            <h2 class="section-title">扫码访问</h2>
+            <div id="qrcode"></div>
+            <p style="margin-top: 15px; color: #ff6b6b;">使用手机扫描二维码访问图片展示页面</p>
+        </div>
+
+        <!-- 画廊部分 -->
+        <div id="gallerySection" class="gallery-section">
+            <h2 class="section-title">图片展示</h2>
+            <div id="imageGrid" class="image-grid"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        // 配置
+        const ADMIN_USERNAME = 'admin';
+        const ADMIN_PASSWORD = 'redtech2024';
+        
+        // 初始化
+        let isAdmin = false;
+        let images = JSON.parse(localStorage.getItem('galleryImages')) || [];
+
+        // 页面加载时初始化
+        window.onload = function() {
+            generateQRCode();
+            displayImages();
+            checkLoginStatus();
+        };
+
+        // 生成二维码
+        function generateQRCode() {
+            const qrcodeContainer = document.getElementById('qrcode');
+            qrcodeContainer.innerHTML = '';
+            new QRCode(qrcodeContainer, {
+                text: window.location.href,
+                width: 200,
+                height: 200,
+                colorDark: '#dc143c',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        // 登录功能
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+                isAdmin = true;
+                localStorage.setItem('adminLogin', 'true');
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('uploadSection').classList.remove('hidden');
+                alert('✅ 登录成功！欢迎管理员');
+            } else {
+                alert('❌ 用户名或密码错误！');
+            }
+        }
+
+        // 退出登录
+        function logout() {
+            isAdmin = false;
+            localStorage.removeItem('adminLogin');
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('uploadSection').classList.add('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // 检查登录状态
+        function checkLoginStatus() {
+            if (localStorage.getItem('adminLogin') === 'true') {
+                isAdmin = true;
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('uploadSection').classList.remove('hidden');
+            }
+        }
+
+        // 预览图片
+        function previewImages(event) {
+            const files = event.target.files;
+            const previewContainer = document.getElementById('previewContainer');
+            previewContainer.innerHTML = '';
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'preview-image';
+                    previewContainer.appendChild(img);
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // 上传图片
+        function uploadImages() {
+            const input = document.getElementById('imageInput');
+            const files = input.files;
+            
+            if (files.length === 0) {
+                alert('请先选择图片！');
+                return;
+            }
+            
+            let uploadCount = 0;
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const imageData = {
+                        id: Date.now() + Math.random(),
+                        src: e.target.result,
+                        name: file.name,
+                        uploadTime: new Date().toLocaleString('zh-CN')
+                    };
+                    
+                    images.unshift(imageData);
+                    uploadCount++;
+                    
+                    if (uploadCount === files.length) {
+                        localStorage.setItem('galleryImages', JSON.stringify(images));
+                        displayImages();
+                        input.value = '';
+                        document.getElementById('previewContainer').innerHTML = '';
+                        alert(`✅ 成功上传 ${uploadCount} 张图片！`);
+                    }
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // 显示图片
+        function displayImages() {
+            const imageGrid = document.getElementById('imageGrid');
+            imageGrid.innerHTML = '';
+            
+            if (images.length === 0) {
+                imageGrid.innerHTML = '<p style="text-align: center; color: #ff6b6b; font-size: 18px;">暂无图片，管理员请登录上传</p>';
+                return;
+            }
+            
+            images.forEach(image => {
+                const imageItem = document.createElement('div');
+                imageItem.className = 'image-item';
+                
+                const img = document.createElement('img');
+                img.src = image.src;
+                img.alt = image.name;
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.textContent = '🗑️ 删除';
+                deleteBtn.onclick = function() {
+                    deleteImage(image.id);
+                };
+                
+                imageItem.appendChild(img);
+                if (isAdmin) {
+                    imageItem.appendChild(deleteBtn);
+                }
+                
+                imageGrid.appendChild(imageItem);
+            });
+        }
+
+        // 删除图片
+        function deleteImage(imageId) {
+            if (confirm('确定要删除这张图片吗？')) {
+                images = images.filter(img => img.id !== imageId);
+                localStorage.setItem('galleryImages', JSON.stringify(images));
+                displayImages();
+                alert('✅ 图片已删除！');
+            }
+        }
+
+        // 监听回车键登录
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+    </script>
+</body>
+</html>
